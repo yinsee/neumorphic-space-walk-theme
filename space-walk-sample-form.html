@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>New Mission — Space Walk</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="space-walk.css">
+<style>
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:#EAEAF0;}
+  .form-shell{width:100%;max-width:600px;}
+.stepper{display:flex;align-items:center;margin-bottom:2.5rem;}
+.step{display:flex;flex-direction:column;align-items:center;gap:0.35rem;flex:1;}
+.step-circle{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.875rem;transition:all 0.3s;box-shadow:4px 4px 10px #C4C4D0,-4px -4px 10px #FFFFFF;background:#EAEAF0;color:#A0A0B8;}
+.step-circle.done{background:#00C8FF;color:#1A1A2E;box-shadow:0 0 16px rgba(0,200,255,0.4);}
+.step-circle.active{background:#1A1A2E;color:#00C8FF;box-shadow:0 0 16px rgba(0,200,255,0.2);}
+.step-label{font-size:0.7rem;font-weight:600;color:#A0A0B8;text-align:center;}
+.step-label.active{color:#1A1A2E;}
+.step-label.done{color:#00C8FF;}
+.step-line{flex:1;height:2px;background:#D8D8E2;border-radius:9999px;margin:0 0.5rem;margin-bottom:1.5rem;}
+.step-line.done{background:#00C8FF;box-shadow:0 0 6px rgba(0,200,255,0.3);}
+.form-step{display:none;}
+.form-step.active{display:block;}
+.form-card{background:#EAEAF0;border-radius:32px;padding:2.5rem;box-shadow:10px 10px 22px #BEBECB,-10px -10px 22px #FFFFFF;border:1px solid rgba(255,255,255,0.6);}
+.step-header{margin-bottom:2rem;}
+.step-num{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#00C8FF;margin-bottom:0.35rem;}
+.step-title{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:800;color:#1A1A2E;letter-spacing:-0.03em;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid #E2E2EA;font-size:0.875rem;}
+.summary-row:last-child{border-bottom:none;}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;}
+</style>
+</head>
+<body>
+<div class="form-shell">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.1rem;color:#1A1A2E;display:inline-flex;align-items:center;gap:0.5rem;">
+      <span style="width:10px;height:10px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,0.5);"></span>
+      Space Walk
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step"><div class="step-circle done" id="sc1">✓</div><div class="step-label done" id="sl1">Mission</div></div>
+    <div class="step-line done" id="line1"></div>
+    <div class="step"><div class="step-circle active" id="sc2">2</div><div class="step-label active" id="sl2">Vehicle</div></div>
+    <div class="step-line" id="line2"></div>
+    <div class="step"><div class="step-circle" id="sc3">3</div><div class="step-label" id="sl3">Crew</div></div>
+    <div class="step-line" id="line3"></div>
+    <div class="step"><div class="step-circle" id="sc4">4</div><div class="step-label" id="sl4">Review</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="form-step" id="step1">
+    <div class="form-card">
+      <div class="step-header"><div class="step-num">Step 1 of 4</div><div class="step-title">Mission Details</div></div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="field"><label>Mission Name <span style="color:#FF4D6A">*</span></label><input type="text" id="m-name" placeholder="e.g. Apollo XIII" value="Titan II"></div>
+        <div class="form-group">
+          <div class="field"><label>Mission Type</label><select><option>Science &amp; Research</option><option>Cargo Delivery</option><option>Crew Rotation</option></select></div>
+          <div class="field"><label>Priority</label><select><option>High</option><option>Medium</option><option>Low</option></select></div>
+        </div>
+        <div class="form-group">
+          <div class="field"><label>Launch Date</label><input type="date" id="m-date" value="2024-08-15"></div>
+          <div class="field"><label>Duration (days)</label><input type="number" id="m-dur" placeholder="e.g. 30" value="21"></div>
+        </div>
+        <div class="field"><label>Mission Objectives</label><textarea placeholder="Describe the primary and secondary objectives..." id="m-obj">Deploy 3 communication satellites in geostationary orbit. Secondary: conduct micro-gravity experiments.</textarea></div>
+      </div>
+      <div class="nav-row"><div></div><button class="btn primary" onclick="goStep(2)">Next: Vehicle →</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="form-step active" id="step2">
+    <div class="form-card">
+      <div class="step-header"><div class="step-num">Step 2 of 4</div><div class="step-title">Vehicle & Launch</div></div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="field"><label>Launch Vehicle</label><select><option>Falcon Heavy</option><option>Starship</option><option>Atlas V</option><option>Vulcan Centaur</option></select></div>
+        <div class="field"><label>Launch Site</label><select><option>KSC LC-39A — Cape Canaveral, FL</option><option>SLC-4E — Vandenberg, CA</option><option>Boca Chica — Texas</option></select></div>
+        <div class="form-group">
+          <div class="field"><label>Target Altitude (km)</label><input type="number" placeholder="e.g. 408" value="35786"></div>
+          <div class="field"><label>Inclination (°)</label><input type="number" placeholder="e.g. 51.6" value="0"></div>
+        </div>
+        <div class="field"><label>Payload Mass (kg)</label><input type="number" placeholder="e.g. 3400" value="5200"></div>
+        <div class="field" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-direction:row;gap:1rem;">
+          <div><div style="font-size:0.875rem;font-weight:600;color:#1A1A2E;">Live telemetry streaming</div><div style="font-size:0.75rem;color:#6B6B8A;">Enable real-time data feed to dashboard</div></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="field" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-direction:row;gap:1rem;">
+          <div><div style="font-size:0.875rem;font-weight:600;color:#1A1A2E;">AI anomaly detection</div><div style="font-size:0.75rem;color:#6B6B8A;">Enable ML-based sensor monitoring</div></div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn ghost" onclick="goStep(1)">← Back</button>
+        <button class="btn primary" onclick="goStep(3)">Next: Crew →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="form-step" id="step3">
+    <div class="form-card">
+      <div class="step-header"><div class="step-num">Step 3 of 4</div><div class="step-title">Crew Assignment</div></div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="field"><label>Mission Director</label><select><option>Jane Cooper</option><option>R. Kumar</option><option>A. Müller</option></select></div>
+        <div class="field"><label>Commander</label><input type="text" placeholder="Search crew members..." value="James Armstrong"></div>
+        <div class="field"><label>Flight Engineer</label><input type="text" placeholder="Search crew members..." value="Maya Brooks"></div>
+        <div class="field"><label>Mission Specialist(s)</label><input type="text" placeholder="Search and add multiple..."></div>
+        <div class="alert info" style="font-size:0.82rem;"><span>ℹ️</span><div>All assigned crew must complete pre-mission medical clearance at least 14 days before launch.</div></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn ghost" onclick="goStep(2)">← Back</button>
+        <button class="btn primary" onclick="goStep(4)">Review Mission →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 - Review -->
+  <div class="form-step" id="step4">
+    <div class="form-card">
+      <div class="step-header"><div class="step-num">Step 4 of 4</div><div class="step-title">Review &amp; Submit</div></div>
+      <div class="alert success" style="margin-bottom:1.5rem;font-size:0.875rem;"><span>✅</span><div>All required fields completed. Ready for submission.</div></div>
+      <div style="margin-bottom:1.25rem;">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B8A;margin-bottom:0.5rem;">Mission Details</div>
+        <div class="summary-row"><span class="text-muted">Mission Name</span><span style="font-weight:600;">Titan II</span></div>
+        <div class="summary-row"><span class="text-muted">Launch Date</span><span style="font-weight:600;">Aug 15, 2024</span></div>
+        <div class="summary-row"><span class="text-muted">Duration</span><span style="font-weight:600;">21 days</span></div>
+        <div class="summary-row"><span class="text-muted">Priority</span><span class="badge info sm">High</span></div>
+      </div>
+      <div style="margin-bottom:1.25rem;">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B8A;margin-bottom:0.5rem;">Vehicle</div>
+        <div class="summary-row"><span class="text-muted">Launch Vehicle</span><span style="font-weight:600;">Falcon Heavy</span></div>
+        <div class="summary-row"><span class="text-muted">Launch Site</span><span style="font-weight:600;">KSC LC-39A</span></div>
+        <div class="summary-row"><span class="text-muted">Altitude</span><span style="font-weight:600;">35,786 km (GEO)</span></div>
+      </div>
+      <div>
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B8A;margin-bottom:0.5rem;">Crew</div>
+        <div class="summary-row"><span class="text-muted">Director</span><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">JC</div><span style="font-weight:600;">Jane Cooper</span></div></div>
+        <div class="summary-row"><span class="text-muted">Commander</span><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">JA</div><span style="font-weight:600;">James Armstrong</span></div></div>
+        <div class="summary-row"><span class="text-muted">Flight Engineer</span><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">MB</div><span style="font-weight:600;">Maya Brooks</span></div></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn ghost" onclick="goStep(3)">← Back</button>
+        <button class="btn primary lg" onclick="alert('Mission Titan II submitted successfully! 🚀')">🚀 Submit Mission</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = 4;
+function goStep(n) {
+  for(let i=1;i<=STEPS;i++){
+    const el=document.getElementById('step'+i);
+    const sc=document.getElementById('sc'+i);
+    const sl=document.getElementById('sl'+i);
+    el.classList.toggle('active',i===n);
+    sc.className='step-circle'+(i<n?' done':i===n?' active':'');
+    sc.textContent=i<n?'✓':i;
+    sl.className='step-label'+(i<n?' done':i===n?' active':'');
+    if(i<STEPS){const ln=document.getElementById('line'+i);ln.className='step-line'+(i<n?' done':'');}
+  }
+}
+</script>
+</body>
+</html>

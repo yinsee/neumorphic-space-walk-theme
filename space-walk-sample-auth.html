@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign In — Space Walk</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="space-walk.css">
+<style>
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;}
+.auth-wrap{width:100%;max-width:440px;}
+.brand{text-align:center;margin-bottom:2rem;}
+.brand-logo{display:inline-flex;align-items:center;gap:0.6rem;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.4rem;color:#1A1A2E;margin-bottom:0.5rem;}
+.brand-dot{width:12px;height:12px;border-radius:50%;background:#00C8FF;box-shadow:0 0 12px rgba(0,200,255,0.6);}
+.auth-card{background:#EAEAF0;border-radius:32px;padding:2.5rem;box-shadow:10px 10px 22px #BEBECB,-10px -10px 22px #FFFFFF;border:1px solid rgba(255,255,255,0.6);}
+.auth-card.register-card{display:none;}
+.form-stack{display:flex;flex-direction:column;gap:1.25rem;}
+.divider-or{display:flex;align-items:center;gap:1rem;color:#6B6B8A;font-size:0.8rem;margin:0.5rem 0;}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:#D0D0DC;}
+.social-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:0.75rem;padding:0.7rem;border-radius:9999px;font-size:0.875rem;font-weight:600;color:#1A1A2E;background:#EAEAF0;border:none;cursor:pointer;box-shadow:6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF;transition:all 0.2s;}
+.social-btn:hover{box-shadow:10px 10px 22px #BEBECB,-10px -10px 22px #FFFFFF;transform:translateY(-1px);}
+.tab-switcher{display:flex;background:#D8D8E2;border-radius:9999px;padding:4px;gap:4px;margin-bottom:2rem;box-shadow:inset 2px 2px 5px #C8C8D4,inset -2px -2px 5px #FAFAFA;}
+.ts-btn{flex:1;padding:0.55rem;border-radius:9999px;border:none;font-size:0.875rem;font-weight:600;cursor:pointer;transition:all 0.2s;background:transparent;color:#6B6B8A;}
+.ts-btn.on{background:#EAEAF0;color:#1A1A2E;box-shadow:3px 3px 6px #C8C8D4,-3px -3px 6px #FFFFFF;}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="brand">
+    <div class="brand-logo"><span class="brand-dot"></span>Space Walk</div>
+    <p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Mission control for modern teams</p>
+  </div>
+
+  <div class="tab-switcher">
+    <button class="ts-btn on" onclick="showAuth('login',this)">Sign In</button>
+    <button class="ts-btn" onclick="showAuth('register',this)">Create Account</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="auth-card" id="login-card">
+    <div class="form-stack">
+      <div class="field"><label>Email Address</label><input type="email" placeholder="jane@missionctrl.io"></div>
+      <div class="field"><label>Password <a href="#" style="float:right;font-size:0.8rem;font-weight:500;">Forgot?</a></label><input type="password" placeholder="••••••••"></div>
+      <label class="checkbox-label"><input type="checkbox"> Keep me signed in for 30 days</label>
+      <button class="btn primary block lg">Sign In to Mission Control</button>
+    </div>
+    <div class="divider-or">or continue with</div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <button class="social-btn">🌐 Continue with Google</button>
+      <button class="social-btn">🍎 Continue with Apple</button>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="auth-card register-card" id="register-card">
+    <div class="form-stack">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="field"><label>First Name</label><input type="text" placeholder="Jane"></div>
+        <div class="field"><label>Last Name</label><input type="text" placeholder="Cooper"></div>
+      </div>
+      <div class="field"><label>Work Email</label><input type="email" placeholder="jane@agency.com"></div>
+      <div class="field"><label>Password</label><input type="password" placeholder="Min. 8 characters"><span class="hint">Use uppercase, numbers, and symbols.</span></div>
+      <div class="field"><label>Confirm Password</label><input type="password" placeholder="Repeat password"></div>
+      <label class="checkbox-label"><input type="checkbox" checked> I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+      <button class="btn primary block lg">Create My Account</button>
+    </div>
+    <div class="divider-or">or sign up with</div>
+    <button class="social-btn">🌐 Continue with Google</button>
+  </div>
+
+  <p style="text-align:center;font-size:0.8rem;color:#A0A0B8;margin-top:1.5rem;">Protected by 256-bit AES encryption · SOC 2 Type II certified</p>
+</div>
+
+<script>
+function showAuth(type, btn) {
+  const tabs = document.querySelectorAll('.ts-btn');
+  tabs.forEach(b => b.classList.remove('on'));
+  if (btn) {
+    btn.classList.add('on');
+  } else {
+    const target = type === 'register' ? tabs[1] : tabs[0];
+    target.classList.add('on');
+  }
+  document.getElementById('login-card').style.display = type === 'login' ? 'block' : 'none';
+  document.getElementById('register-card').style.display = type === 'register' ? 'block' : 'none';
+  document.title = (type === 'register' ? 'Create Account' : 'Sign In') + ' — Space Walk';
+}
+
+// Handle URL parameters for direct linking
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  const tab = params.get('tab');
+  if (tab === 'register') {
+    showAuth('register');
+  }
+});
+</script>
+</body>
+</html>

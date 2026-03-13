@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Space Walk — Mission Control for Modern Teams</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="space-walk.css">
+<style>
+body{background:#EAEAF0;}
+.hero{text-align:center;padding:6rem 2rem 4rem;max-width:800px;margin:0 auto;}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.35rem 1rem;border-radius:9999px;background:#1A1A2E;color:#00C8FF;font-size:0.8rem;font-weight:600;margin-bottom:1.5rem;box-shadow:0 0 20px rgba(0,200,255,0.2);}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:#00C8FF;box-shadow:0 0 6px rgba(0,200,255,0.8);}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.5rem,6vw,4rem);font-weight:800;color:#1A1A2E;letter-spacing:-0.04em;line-height:1.1;margin-bottom:1.25rem;}
+.hero h1 span{color:#00C8FF;text-shadow:0 0 30px rgba(0,200,255,0.4);}
+.hero p{font-size:1.125rem;color:#6B6B8A;max-width:560px;margin:0 auto 2.5rem;line-height:1.7;}
+.section{padding:4rem 2rem;}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.5rem,4vw,2.5rem);font-weight:800;color:#1A1A2E;letter-spacing:-0.03em;text-align:center;margin-bottom:0.75rem;}
+.section-sub{text-align:center;color:#6B6B8A;max-width:560px;margin:0 auto 3rem;}
+.feature-icon{width:56px;height:56px;border-radius:18px;background:#1A1A2E;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.25rem;box-shadow:0 0 20px rgba(0,200,255,0.15);}
+.pricing-card{background:#EAEAF0;border-radius:32px;padding:2.5rem;box-shadow:6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF;border:1px solid rgba(255,255,255,0.6);}
+.pricing-card.featured{background:#1A1A2E;border-color:rgba(0,200,255,0.3);box-shadow:10px 10px 22px #BEBECB,-10px -10px 22px #FFFFFF,0 0 40px rgba(0,200,255,0.15);}
+.price{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:800;letter-spacing:-0.04em;line-height:1;}
+.check-item{display:flex;align-items:center;gap:0.6rem;font-size:0.875rem;padding:0.4rem 0;}
+.check-icon{color:#00C8FF;flex-shrink:0;}
+.navbar-home{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 3rem;background:#EAEAF0;box-shadow:0 2px 12px rgba(0,0,0,0.04);border-bottom:1px solid rgba(255,255,255,0.6);position:sticky;top:0;z-index:20;}
+.nav-links{display:flex;align-items:center;gap:0.25rem;}
+.nav-links a{padding:0.45rem 0.85rem;border-radius:9999px;font-size:0.875rem;font-weight:500;color:#6B6B8A;text-decoration:none;transition:all 0.2s;}
+.nav-links a:hover{background:rgba(0,200,255,0.1);color:#00C8FF;}
+  .footer{padding:3rem 3rem;border-top:1px solid #D0D0DC;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+  
+  @media (max-width: 1024px) {
+    .navbar-home { padding: 1rem 1.5rem; flex-direction: column; gap: 1rem; height: auto; position: relative; }
+    .nav-links { flex-wrap: wrap; justify-content: center; }
+    .hero { padding: 4rem 1.5rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar-home">
+  <div style="display:flex;align-items:center;gap:0.6rem;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.1rem;color:#1A1A2E;">
+    <span style="width:10px;height:10px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,0.5);"></span>
+    Space Walk
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="space-walk-web.html">Docs</a>
+    <a href="#">About</a>
+  </div>
+  <div style="display:flex;gap:0.75rem;">
+    <a href="space-walk-sample-auth.html?tab=login" class="btn ghost sm">Sign In</a>
+    <a href="space-walk-sample-auth.html?tab=register" class="btn primary sm">Start Free Trial</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge"><span class="hero-badge-dot"></span> Now with AI anomaly detection</div>
+  <h1>Mission control for <span>modern teams</span></h1>
+  <p>Space Walk gives your engineering team real-time telemetry, mission planning tools, and crew coordination — all in one neumorphic dashboard built for focus.</p>
+  <div style="display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;">
+    <a href="space-walk-sample-auth.html?tab=register" class="btn primary lg">Start Free 14-Day Trial</a>
+    <button class="btn lg">Watch Demo →</button>
+  </div>
+  <div style="margin-top:2rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;font-size:0.8rem;color:#A0A0B8;">
+    <span>✓ No credit card required</span>
+    <span style="opacity:0.4;">·</span>
+    <span>✓ Cancel anytime</span>
+    <span style="opacity:0.4;">·</span>
+    <span>✓ SOC 2 certified</span>
+  </div>
+</div>
+
+<!-- Features -->
+<div id="features" class="section container">
+  <div class="section-title">Everything your mission needs</div>
+  <p class="section-sub">From launch preparation to orbital monitoring, Space Walk covers the entire mission lifecycle.</p>
+  <div class="grid-3">
+    <div class="card"><div class="feature-icon">🛰️</div><h5 style="margin-bottom:0.5rem;">Real-time Telemetry</h5><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Live data feeds with sub-second latency. Visualize sensor streams, anomalies, and system health at a glance.</p></div>
+    <div class="card glow"><div class="feature-icon">🧠</div><h5 style="margin-bottom:0.5rem;">AI Anomaly Detection</h5><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Machine learning models trained on 10,000+ mission hours detect issues before they become critical.</p></div>
+    <div class="card"><div class="feature-icon">👥</div><h5 style="margin-bottom:0.5rem;">Crew Coordination</h5><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Assign roles, track certifications, and manage shift schedules with built-in conflict resolution.</p></div>
+    <div class="card"><div class="feature-icon">📊</div><h5 style="margin-bottom:0.5rem;">Advanced Analytics</h5><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Custom dashboards, exportable reports, and integration with your existing BI tools via REST API.</p></div>
+    <div class="card"><div class="feature-icon">🔔</div><h5 style="margin-bottom:0.5rem;">Smart Alerts</h5><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Route critical notifications to Slack, PagerDuty, or SMS. Set custom thresholds per mission profile.</p></div>
+    <div class="card"><div class="feature-icon">🔒</div><h5 style="margin-bottom:0.5rem;">Enterprise Security</h5><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">SSO, RBAC, audit logs, and end-to-end encryption. Deployable on-premise or as a managed cloud service.</p></div>
+  </div>
+</div>
+
+<!-- Pricing -->
+<div id="pricing" class="section container">
+  <div class="section-title">Simple, transparent pricing</div>
+  <p class="section-sub">All plans include unlimited missions. Scale as your team grows.</p>
+  <div class="grid-3">
+    <div class="pricing-card">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B8A;margin-bottom:0.75rem;">Starter</div>
+      <div class="price" style="color:#1A1A2E;">$29<span style="font-size:1rem;font-weight:500;color:#6B6B8A;">/mo</span></div>
+      <p style="color:#6B6B8A;font-size:0.875rem;margin:0.75rem 0 1.5rem;">For small teams getting started with mission management.</p>
+      <a href="space-walk-sample-auth.html?tab=register" class="btn secondary block" style="margin-bottom:1.5rem;text-align:center;">Get Started</a>
+      <div class="check-item"><span class="check-icon">✓</span>Up to 5 missions</div>
+      <div class="check-item"><span class="check-icon">✓</span>3 crew members</div>
+      <div class="check-item"><span class="check-icon">✓</span>Basic analytics</div>
+      <div class="check-item"><span class="check-icon">✓</span>Email support</div>
+    </div>
+    <div class="pricing-card featured">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#00C8FF;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem;">Pro <span class="badge primary" style="font-size:0.6rem;">Popular</span></div>
+      <div class="price" style="color:#E8E8F0;">$89<span style="font-size:1rem;font-weight:500;color:#8888AA;">/mo</span></div>
+      <p style="color:#8888AA;font-size:0.875rem;margin:0.75rem 0 1.5rem;">For growing teams that need advanced tooling and support.</p>
+      <a href="space-walk-sample-auth.html?tab=register" class="btn primary block" style="margin-bottom:1.5rem;text-align:center;">Start Free Trial</a>
+      <div class="check-item" style="color:#E8E8F0;"><span class="check-icon">✓</span>Unlimited missions</div>
+      <div class="check-item" style="color:#E8E8F0;"><span class="check-icon">✓</span>25 crew members</div>
+      <div class="check-item" style="color:#E8E8F0;"><span class="check-icon">✓</span>AI anomaly detection</div>
+      <div class="check-item" style="color:#E8E8F0;"><span class="check-icon">✓</span>Priority support</div>
+      <div class="check-item" style="color:#E8E8F0;"><span class="check-icon">✓</span>Custom integrations</div>
+    </div>
+    <div class="pricing-card">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B8A;margin-bottom:0.75rem;">Enterprise</div>
+      <div class="price" style="color:#1A1A2E;">Custom</div>
+      <p style="color:#6B6B8A;font-size:0.875rem;margin:0.75rem 0 1.5rem;">For large organizations with complex compliance requirements.</p>
+      <button class="btn block" style="margin-bottom:1.5rem;">Contact Sales</button>
+      <div class="check-item"><span class="check-icon">✓</span>Unlimited everything</div>
+      <div class="check-item"><span class="check-icon">✓</span>On-premise deployment</div>
+      <div class="check-item"><span class="check-icon">✓</span>SAML/SSO</div>
+      <div class="check-item"><span class="check-icon">✓</span>Dedicated CSM</div>
+      <div class="check-item"><span class="check-icon">✓</span>SLA guarantee</div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div style="display:flex;align-items:center;gap:0.6rem;font-family:'Space Grotesk',sans-serif;font-weight:800;color:#1A1A2E;">
+    <span style="width:8px;height:8px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,0.5);"></span>
+    Space Walk
+  </div>
+  <div style="display:flex;gap:1.5rem;font-size:0.8rem;color:#6B6B8A;flex-wrap:wrap;">
+    <a href="#" style="color:#6B6B8A;">Privacy</a><a href="#" style="color:#6B6B8A;">Terms</a><a href="#" style="color:#6B6B8A;">Security</a><a href="#" style="color:#6B6B8A;">Docs</a>
+  </div>
+  <div style="font-size:0.8rem;color:#A0A0B8;">© 2024 Space Walk Inc.</div>
+</footer>
+</body>
+</html>

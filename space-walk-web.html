@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Walk Design System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="space-walk.css">
+<style>
+  :root { --sidebar-w: 260px; }
+  body { min-height: 100vh; background: #EAEAF0; }
+
+  /* Sidebar nav */
+  /* Sidebar nav overrides if needed */
+  #ds-sidebar {
+    width: var(--sidebar-w); height: 100vh; position: fixed; top: 0; left: 0;
+    background: #EAEAF0; padding: 1.5rem 0; z-index: 20; overflow-y: auto;
+    box-shadow: 6px 0 24px rgba(0,0,0,0.06), 6px 6px 14px #C4C4D0;
+    border-right: 1px solid rgba(255,255,255,0.6);
+  }
+  #ds-main { margin-left: var(--sidebar-w); flex: 1; padding: 2.5rem 3rem; max-width: 1100px; }
+
+  @media (max-width: 1024px) {
+    #ds-sidebar {
+      position: fixed; top: 0; left: -260px; height: 100vh;
+      z-index: 400; transition: transform var(--transition-slow);
+      visibility: hidden; background: #EAEAF0;
+    }
+    #ds-sidebar.open { transform: translateX(260px); visibility: visible; }
+    #ds-main { margin-left: 0; padding: 100px 1.5rem 2rem; }
+  }
+  .ds-nav-label { font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#6B6B8A; padding:0 1.5rem; margin:1.5rem 0 0.5rem; }
+  .ds-nav-link {
+    display:flex; align-items:center; gap:0.6rem; padding:0.55rem 1rem; margin:0 0.75rem;
+    border-radius:12px; font-size:0.82rem; font-weight:500; color:#6B6B8A;
+    cursor:pointer; text-decoration:none; transition:all 0.2s;
+  }
+  .ds-nav-link:hover { background:rgba(0,200,255,0.1); color:#00C8FF; }
+  .ds-nav-link.active { background:#1A1A2E; color:#00C8FF; font-weight:600; }
+  html { scroll-behavior: smooth; }
+  .ds-section { display: block; margin-bottom: 6rem; padding-top: 2rem; }
+  .ds-section-title { font-family:'Space Grotesk',sans-serif; font-size:2rem; font-weight:800; color:#1A1A2E; margin-bottom:0.4rem; letter-spacing:-0.03em; }
+  .ds-section-sub { color:#6B6B8A; font-size:0.95rem; margin-bottom:2.5rem; }
+  .ds-block { margin-bottom:3rem; }
+  .ds-block-title { font-family:'Space Grotesk',sans-serif; font-size:1rem; font-weight:700; color:#1A1A2E; margin-bottom:0.3rem; letter-spacing:0.01em; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.1em; color:#6B6B8A; }
+  .ds-preview {
+    background:#EAEAF0; border-radius:24px; padding:2rem;
+    box-shadow:6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF;
+    margin-top:0.75rem; border:1px solid rgba(255,255,255,0.6);
+  }
+  .ds-preview.dark-bg { background:#1A1A2E; border-color:rgba(0,200,255,0.15); }
+  .ds-preview.tight { padding:1.5rem; }
+  .ds-row { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
+  .ds-col { display:flex; flex-direction:column; gap:1rem; }
+  .swatch-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:1rem; }
+  .swatch { border-radius:16px; overflow:hidden; box-shadow:6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF; }
+  .swatch-color { height:72px; }
+  .swatch-label { background:#EAEAF0; padding:0.5rem 0.75rem; font-size:0.7rem; font-weight:600; color:#6B6B8A; }
+  .swatch-value { font-size:0.65rem; color:#A0A0B8; font-family:'JetBrains Mono',monospace; }
+  .type-row { display:grid; grid-template-columns:80px 1fr; gap:1rem; align-items:baseline; border-bottom:1px solid #E2E2EA; padding-bottom:1rem; margin-bottom:1rem; }
+  .type-row:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  .type-meta { font-size:0.7rem; color:#A0A0B8; font-family:'JetBrains Mono',monospace; text-align:right; }
+  .shadow-demo { border-radius:20px; background:#EAEAF0; padding:2rem; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:600; color:#6B6B8A; }
+  .radius-demo { background:#1A1A2E; width:80px; height:80px; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:#00C8FF; font-weight:600; }
+  .spacing-bar { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; }
+  .spacing-viz { background:#00C8FF; height:16px; border-radius:4px; opacity:0.7; }
+  .spacing-label { font-size:0.7rem; font-family:'JetBrains Mono',monospace; color:#6B6B8A; width:80px; flex-shrink:0; }
+</style>
+</head>
+<div class="sidebar-overlay" id="ds-overlay" onclick="toggleDS()"></div>
+
+<header class="mobile-header">
+  <div class="brand"><span class="brand-dot"></span>Space Walk</div>
+  <button class="mobile-toggle" onclick="toggleDS()">☰</button>
+</header>
+
+<div class="page-shell">
+<!-- SIDEBAR -->
+<nav id="ds-sidebar">
+  <div style="padding:0 1.5rem 1.5rem; border-bottom:1px solid #E2E2EA; margin-bottom:0.5rem;">
+    <div style="font-family:'Space Grotesk',sans-serif; font-weight:800; font-size:1.1rem; color:#1A1A2E; display:flex; align-items:center; gap:0.6rem;">
+      <span style="width:10px;height:10px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,0.5);flex-shrink:0;"></span>
+      Space Walk
+    </div>
+    <div style="font-size:0.7rem; color:#6B6B8A; margin-top:0.25rem; letter-spacing:0.05em;">Design System v1.0</div>
+  </div>
+
+  <div class="ds-nav-label">Foundation</div>
+  <a class="ds-nav-link" href="#f-colors" onclick="if(window.innerWidth<=1024)toggleDS()">🎨 Colors</a>
+  <a class="ds-nav-link" href="#f-type" onclick="if(window.innerWidth<=1024)toggleDS()">✏️ Typography</a>
+  <a class="ds-nav-link" href="#f-spacing" onclick="if(window.innerWidth<=1024)toggleDS()">📐 Spacing</a>
+  <a class="ds-nav-link" href="#f-shadows" onclick="if(window.innerWidth<=1024)toggleDS()">🌑 Shadows</a>
+  <a class="ds-nav-link" href="#f-radius" onclick="if(window.innerWidth<=1024)toggleDS()">⬜ Radius</a>
+
+  <div class="ds-nav-label">Components</div>
+  <a class="ds-nav-link" href="#c-buttons" onclick="if(window.innerWidth<=1024)toggleDS()">🔘 Buttons</a>
+  <a class="ds-nav-link" href="#c-forms" onclick="if(window.innerWidth<=1024)toggleDS()">📝 Form Inputs</a>
+  <a class="ds-nav-link" href="#c-cards" onclick="if(window.innerWidth<=1024)toggleDS()">🃏 Cards</a>
+  <a class="ds-nav-link" href="#c-nav" onclick="if(window.innerWidth<=1024)toggleDS()">🧭 Navigation</a>
+  <a class="ds-nav-link" href="#c-badges" onclick="if(window.innerWidth<=1024)toggleDS()">🏷️ Badges</a>
+  <a class="ds-nav-link" href="#c-tabs" onclick="if(window.innerWidth<=1024)toggleDS()">📑 Tabs</a>
+  <a class="ds-nav-link" href="#c-table" onclick="if(window.innerWidth<=1024)toggleDS()">📊 Tables</a>
+  <a class="ds-nav-link" href="#c-modals" onclick="if(window.innerWidth<=1024)toggleDS()">🗔 Modals</a>
+
+  <div class="ds-nav-label">Samples</div>
+  <a class="ds-nav-link" href="space-walk-sample-dashboard.html" target="_blank">📊 Dashboard</a>
+  <a class="ds-nav-link" href="space-walk-sample-auth.html" target="_blank">🔐 Auth</a>
+  <a class="ds-nav-link" href="space-walk-sample-crud.html" target="_blank">📋 CRUD</a>
+  <a class="ds-nav-link" href="space-walk-sample-home.html" target="_blank">🏠 Marketing</a>
+  <a class="ds-nav-link" href="space-walk-sample-product.html" target="_blank">📦 Product</a>
+  <a class="ds-nav-link" href="space-walk-sample-form.html" target="_blank">📋 Multi-step</a>
+</nav>
+
+<!-- MAIN -->
+<main id="ds-main">
+
+<!-- F: COLORS -->
+<section id="f-colors" class="ds-section">
+  <div class="ds-section-title">Colors</div>
+  <div class="ds-section-sub">The Space Walk palette — pearl surfaces, deep navy, and a single neon accent.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Primary & Accent</div>
+    <div class="ds-preview">
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#00C8FF;box-shadow:0 0 20px rgba(0,200,255,0.5);"></div><div class="swatch-label">Primary<div class="swatch-value">#00C8FF</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#00AADD;"></div><div class="swatch-label">Primary Hover<div class="swatch-value">#00AADD</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#008FBB;"></div><div class="swatch-label">Primary Active<div class="swatch-value">#008FBB</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:rgba(0,200,255,0.15);"></div><div class="swatch-label">Primary Subtle<div class="swatch-value">rgba(0,200,255,.15)</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#7C5CFC;"></div><div class="swatch-label">Accent<div class="swatch-value">#7C5CFC</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Surfaces & Neutrals</div>
+    <div class="ds-preview">
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#EAEAF0;border:1px solid #D0D0DC;"></div><div class="swatch-label">BG / Surface<div class="swatch-value">#EAEAF0</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F4F4F8;border:1px solid #D0D0DC;"></div><div class="swatch-label">Surface Raised<div class="swatch-value">#F4F4F8</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#D8D8E2;"></div><div class="swatch-label">Surface Sunken<div class="swatch-value">#D8D8E2</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#D0D0DC;"></div><div class="swatch-label">Border<div class="swatch-value">#D0D0DC</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1A1A2E;"></div><div class="swatch-label">Secondary<div class="swatch-value">#1A1A2E</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Semantic Colors</div>
+    <div class="ds-preview">
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#00D48A;"></div><div class="swatch-label">Success<div class="swatch-value">#00D48A</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FFB020;"></div><div class="swatch-label">Warning<div class="swatch-value">#FFB020</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FF4D6A;"></div><div class="swatch-label">Error<div class="swatch-value">#FF4D6A</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#00C8FF;"></div><div class="swatch-label">Info<div class="swatch-value">#00C8FF</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- F: TYPOGRAPHY -->
+<section id="f-type" class="ds-section">
+  <div class="ds-section-title">Typography</div>
+  <div class="ds-section-sub">Space Grotesk for display, Inter for body, JetBrains Mono for code.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Heading Scale — Space Grotesk</div>
+    <div class="ds-preview">
+      <div class="type-row"><div class="type-meta">h1 · 3rem</div><h1 style="font-size:3rem;margin:0;">Dashboard</h1></div>
+      <div class="type-row"><div class="type-meta">h2 · 2.25rem</div><h2 style="margin:0;">Analytics Overview</h2></div>
+      <div class="type-row"><div class="type-meta">h3 · 1.875rem</div><h3 style="margin:0;">Revenue Metrics</h3></div>
+      <div class="type-row"><div class="type-meta">h4 · 1.5rem</div><h4 style="margin:0;">Active Users</h4></div>
+      <div class="type-row"><div class="type-meta">h5 · 1.25rem</div><h5 style="margin:0;">This Week</h5></div>
+      <div class="type-row"><div class="type-meta">h6 · 1.125rem</div><h6 style="margin:0;">Last Updated</h6></div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Body & UI — Inter</div>
+    <div class="ds-preview">
+      <div class="type-row"><div class="type-meta">lg · 1.125rem</div><p style="font-size:1.125rem;margin:0;">Large body text for introductions and lead paragraphs.</p></div>
+      <div class="type-row"><div class="type-meta">base · 1rem</div><p style="margin:0;">Regular body copy. The default size for all content and descriptions in the interface.</p></div>
+      <div class="type-row"><div class="type-meta">sm · 0.875rem</div><p style="font-size:0.875rem;color:#6B6B8A;margin:0;">Small text for labels, captions, and supporting information within components.</p></div>
+      <div class="type-row"><div class="type-meta">xs · 0.75rem</div><p style="font-size:0.75rem;color:#A0A0B8;margin:0;letter-spacing:0.04em;">EXTRA SMALL — USED FOR BADGES, TIMESTAMPS, CATEGORY LABELS</p></div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Monospace — JetBrains Mono</div>
+    <div class="ds-preview">
+      <p style="margin-bottom:0.75rem;">Inline <code>code snippet</code> renders inline with a neon accent.</p>
+      <pre><span style="color:#6B6B8A">// Space Walk token usage</span>
+const primary = <span style="color:#00C8FF">'#00C8FF'</span>;
+const shadow  = <span style="color:#7C5CFC">'6px 6px 14px #C4C4D0'</span>;</pre>
+    </div>
+  </div>
+</section>
+
+<!-- F: SPACING -->
+<section id="f-spacing" class="ds-section">
+  <div class="ds-section-title">Spacing</div>
+  <div class="ds-section-sub">4px base unit. All spacing tokens use multiples of 4.</div>
+  <div class="ds-block">
+    <div class="ds-preview">
+      <div class="spacing-bar"><div class="spacing-label">--space-1 · 4px</div><div class="spacing-viz" style="width:4px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-2 · 8px</div><div class="spacing-viz" style="width:8px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-3 · 12px</div><div class="spacing-viz" style="width:12px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-4 · 16px</div><div class="spacing-viz" style="width:16px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-5 · 20px</div><div class="spacing-viz" style="width:20px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-6 · 24px</div><div class="spacing-viz" style="width:24px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-8 · 32px</div><div class="spacing-viz" style="width:32px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-10 · 40px</div><div class="spacing-viz" style="width:40px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-12 · 48px</div><div class="spacing-viz" style="width:48px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-16 · 64px</div><div class="spacing-viz" style="width:64px;"></div></div>
+      <div class="spacing-bar"><div class="spacing-label">--space-20 · 80px</div><div class="spacing-viz" style="width:80px;"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- F: SHADOWS -->
+<section id="f-shadows" class="ds-section">
+  <div class="ds-section-title">Shadows</div>
+  <div class="ds-section-sub">Neumorphic dual-shadow system — light top-left, dark bottom-right. The core of Space Walk's depth.</div>
+  <div class="ds-block">
+    <div class="ds-preview">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.5rem;">
+        <div><div class="shadow-demo" style="box-shadow:3px 3px 6px #C8C8D4,-3px -3px 6px #FFFFFF;">neu-sm</div><div style="font-size:0.7rem;color:#A0A0B8;text-align:center;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">--shadow-neu-sm</div></div>
+        <div><div class="shadow-demo" style="box-shadow:6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF;">neu</div><div style="font-size:0.7rem;color:#A0A0B8;text-align:center;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">--shadow-neu</div></div>
+        <div><div class="shadow-demo" style="box-shadow:10px 10px 22px #BEBECB,-10px -10px 22px #FFFFFF;">neu-lg</div><div style="font-size:0.7rem;color:#A0A0B8;text-align:center;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">--shadow-neu-lg</div></div>
+        <div><div class="shadow-demo" style="box-shadow:inset 4px 4px 8px #C4C4D0,inset -4px -4px 8px #FFFFFF;">inset</div><div style="font-size:0.7rem;color:#A0A0B8;text-align:center;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">--shadow-neu-inset</div></div>
+        <div><div class="shadow-demo" style="box-shadow:0 0 0 3px rgba(0,200,255,0.25),6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF;border:1px solid rgba(0,200,255,0.3);">glow</div><div style="font-size:0.7rem;color:#A0A0B8;text-align:center;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">--shadow-glow</div></div>
+        <div><div class="shadow-demo" style="background:#1A1A2E;color:#00C8FF;box-shadow:0 4px 24px rgba(0,0,0,0.5);">dark</div><div style="font-size:0.7rem;color:#A0A0B8;text-align:center;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">--shadow-dark</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- F: RADIUS -->
+<section id="f-radius" class="ds-section">
+  <div class="ds-section-title">Border Radius</div>
+  <div class="ds-section-sub">Soft, rounded shapes — from subtle rounding to full pills.</div>
+  <div class="ds-block">
+    <div class="ds-preview">
+      <div style="display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-end;">
+        <div style="text-align:center;"><div class="radius-demo" style="border-radius:6px;">sm</div><div style="font-size:0.7rem;color:#A0A0B8;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">6px</div></div>
+        <div style="text-align:center;"><div class="radius-demo" style="border-radius:12px;">md</div><div style="font-size:0.7rem;color:#A0A0B8;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">12px</div></div>
+        <div style="text-align:center;"><div class="radius-demo" style="border-radius:18px;">lg</div><div style="font-size:0.7rem;color:#A0A0B8;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">18px</div></div>
+        <div style="text-align:center;"><div class="radius-demo" style="border-radius:24px;">xl</div><div style="font-size:0.7rem;color:#A0A0B8;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">24px</div></div>
+        <div style="text-align:center;"><div class="radius-demo" style="border-radius:32px;">2xl</div><div style="font-size:0.7rem;color:#A0A0B8;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">32px</div></div>
+        <div style="text-align:center;"><div class="radius-demo" style="border-radius:9999px;width:100px;">full</div><div style="font-size:0.7rem;color:#A0A0B8;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;">9999px</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: BUTTONS -->
+<section id="c-buttons" class="ds-section">
+  <div class="ds-section-title">Buttons</div>
+  <div class="ds-section-sub">Neumorphic by default. Primary glows. All variants use pill shape.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Variants</div>
+    <div class="ds-preview">
+      <div class="ds-row">
+        <button class="btn primary">Primary</button>
+        <button class="btn secondary">Secondary</button>
+        <button class="btn">Default</button>
+        <button class="btn ghost">Ghost</button>
+        <button class="btn danger">Danger</button>
+        <button class="btn dark">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Sizes</div>
+    <div class="ds-preview">
+      <div class="ds-row" style="align-items:center;">
+        <button class="btn primary xs">XSmall</button>
+        <button class="btn primary sm">Small</button>
+        <button class="btn primary">Default</button>
+        <button class="btn primary lg">Large</button>
+        <button class="btn primary xl">XLarge</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">States</div>
+    <div class="ds-preview">
+      <div class="ds-row">
+        <button class="btn primary">Normal</button>
+        <button class="btn primary" disabled>Disabled</button>
+        <button class="btn primary loading">Loading</button>
+        <button class="btn icon-only" title="Settings">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">On Dark Surface</div>
+    <div class="ds-preview dark-bg">
+      <div class="ds-row">
+        <button class="btn primary">Primary</button>
+        <button class="btn secondary">Secondary</button>
+        <button class="btn ghost" style="color:#E8E8F0;">Ghost</button>
+        <button class="btn dark">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Button Group</div>
+    <div class="ds-preview">
+      <div class="btn-group">
+        <button class="btn">Day</button>
+        <button class="btn" style="background:rgba(0,200,255,0.1);color:#00C8FF;">Week</button>
+        <button class="btn">Month</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: FORMS -->
+<section id="c-forms" class="ds-section">
+  <div class="ds-section-title">Form Inputs</div>
+  <div class="ds-section-sub">Neumorphic inset inputs with neon focus states.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Text Inputs</div>
+    <div class="ds-preview">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="field"><label>Full Name</label><input type="text" placeholder="Jane Cooper"><span class="hint">Your display name in the dashboard.</span></div>
+        <div class="field"><label>Email Address</label><input type="email" placeholder="jane@example.com"></div>
+        <div class="field"><label>Password</label><input type="password" placeholder="••••••••"></div>
+        <div class="field"><label for="err-input">Username <span style="color:#FF4D6A">*</span></label><input type="text" id="err-input" class="error" value="taken_user"><span class="error-msg">This username is already taken.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Select, Textarea, Range</div>
+    <div class="ds-preview">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="field"><label>Role</label><select><option>Admin</option><option>Editor</option><option>Viewer</option></select></div>
+        <div class="field"><label>Priority</label><select><option>High</option><option>Medium</option><option>Low</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label>Description</label><textarea placeholder="Describe your project goals..."></textarea></div>
+        <div class="field" style="grid-column:1/-1"><label>Budget Allocation</label><input type="range" min="0" max="100" value="68"><span class="hint">68% allocated to infrastructure</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Toggle & Checkbox</div>
+    <div class="ds-preview">
+      <div class="ds-row" style="gap:2rem;">
+        <div class="ds-col" style="gap:1.25rem;">
+          <label class="checkbox-label"><input type="checkbox" checked> Send email notifications</label>
+          <label class="checkbox-label"><input type="checkbox"> Enable two-factor auth</label>
+          <label class="checkbox-label"><input type="checkbox" checked> Weekly digest</label>
+        </div>
+        <div class="ds-col" style="gap:1.25rem;">
+          <label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer;font-size:0.875rem;font-weight:500;">
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            Dark mode
+          </label>
+          <label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer;font-size:0.875rem;font-weight:500;">
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+            Public profile
+          </label>
+          <label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer;font-size:0.875rem;font-weight:500;">
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            Analytics tracking
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: CARDS -->
+<section id="c-cards" class="ds-section">
+  <div class="ds-section-title">Cards</div>
+  <div class="ds-section-sub">Extruded surfaces with neumorphic depth and the signature light-catch border.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Standard Card</div>
+    <div class="ds-preview" style="padding:1.5rem;">
+      <div class="card" style="max-width:400px;">
+        <div class="card-header"><span class="card-title">Project Overview</span><span class="badge success"><span class="dot"></span>Active</span></div>
+        <div class="card-body"><p style="color:#6B6B8A;font-size:0.875rem;">Spacecraft telemetry dashboard for mission control. Real-time data feeds and anomaly detection.</p></div>
+        <div class="card-footer"><button class="btn ghost sm">Details</button><button class="btn primary sm">Open</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Stat Cards</div>
+    <div class="ds-preview" style="padding:1.5rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.25rem;">
+        <div class="stat-card"><div class="stat-icon">🚀</div><span class="stat-label">Active Missions</span><span class="stat-value accent">48</span><span class="stat-change up">↑ 3 this week</span></div>
+        <div class="stat-card"><span class="stat-label">Total Revenue</span><span class="stat-value">$2.4M</span><span class="stat-change up">↑ 18.3%</span></div>
+        <div class="stat-card"><span class="stat-label">Error Rate</span><span class="stat-value">0.8%</span><span class="stat-change down">↑ 0.2%</span></div>
+        <div class="stat-card"><span class="stat-label">Uptime</span><span class="stat-value accent">99.9%</span><span class="stat-change up">↑ Nominal</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Card Variants</div>
+    <div class="ds-preview" style="padding:1.5rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+        <div class="card dark-card"><div class="card-header" style="border-color:rgba(0,200,255,0.15);"><span class="card-title" style="color:#E8E8F0;">Deep Space</span><span class="badge dark">Live</span></div><p style="color:#8888AA;font-size:0.875rem;margin:0;">Dark card variant for emphasis areas and primary widgets.</p></div>
+        <div class="card glow"><div class="card-header"><span class="card-title">Glow Card</span><span class="badge primary">New</span></div><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Primary action card with neon cyan border and ambient glow.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Progress Inside Card</div>
+    <div class="ds-preview" style="padding:1.5rem;">
+      <div class="card" style="max-width:400px;">
+        <div class="card-header"><span class="card-title">Mission Progress</span><span class="badge info">68%</span></div>
+        <div class="ds-col" style="gap:1rem;">
+          <div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#6B6B8A;margin-bottom:0.5rem;"><span>Orbital insertion</span><span>Complete</span></div><div class="progress"><div class="progress-bar" style="width:100%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#6B6B8A;margin-bottom:0.5rem;"><span>Telemetry calibration</span><span>68%</span></div><div class="progress"><div class="progress-bar" style="width:68%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#6B6B8A;margin-bottom:0.5rem;"><span>Deploy solar arrays</span><span>0%</span></div><div class="progress"><div class="progress-bar" style="width:0%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: NAVIGATION -->
+<section id="c-nav" class="ds-section">
+  <div class="ds-section-title">Navigation</div>
+  <div class="ds-section-sub">Sidebar for dashboards. Navbar for marketing. Breadcrumb for wayfinding.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Sidebar Preview</div>
+    <div class="ds-preview" style="padding:0;overflow:hidden;border-radius:24px;height:400px;display:flex;">
+      <div style="width:220px;background:#EAEAF0;padding:1.25rem 0;box-shadow:6px 6px 14px #C4C4D0,-6px -6px 14px #FFFFFF;border-right:1px solid rgba(255,255,255,0.6);">
+        <div style="padding:0 1.25rem 1.25rem;border-bottom:1px solid #E2E2EA;margin-bottom:0.5rem;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:0.95rem;color:#1A1A2E;display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,0.5);flex-shrink:0;"></span>Space Walk</div>
+        <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6B6B8A;padding:0.75rem 1.25rem 0.25rem;">Main</div>
+        <div class="sidebar-nav">
+          <a class="sidebar-link active">🏠 <span>Dashboard</span></a>
+          <a class="sidebar-link">📊 <span>Analytics</span></a>
+          <a class="sidebar-link">🚀 <span>Missions</span><span class="badge dark sm link-badge" style="font-size:0.6rem;padding:0.1rem 0.4rem;">3</span></a>
+          <a class="sidebar-link">⚙️ <span>Settings</span></a>
+        </div>
+      </div>
+      <div style="flex:1;padding:1.5rem;display:flex;align-items:center;justify-content:center;color:#6B6B8A;font-size:0.875rem;">Page content</div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Navbar</div>
+    <div class="ds-preview" style="padding:0;overflow:hidden;border-radius:24px;">
+      <div class="navbar" style="position:static;">
+        <a class="navbar-brand"><span style="width:8px;height:8px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,0.5);"></span>Space Walk</a>
+        <nav class="navbar-nav">
+          <a class="navbar-link active">Dashboard</a>
+          <a class="navbar-link">Analytics</a>
+          <a class="navbar-link">Missions</a>
+        </nav>
+        <div class="navbar-actions">
+          <button class="btn ghost sm">Docs</button>
+          <button class="btn primary sm">Launch</button>
+          <div class="avatar-wrapper"><div class="avatar sm">JC</div><span class="avatar-status online"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Breadcrumb</div>
+    <div class="ds-preview">
+      <nav class="breadcrumb">
+        <div class="breadcrumb-item"><a href="#">Dashboard</a></div>
+        <div class="breadcrumb-item"><span class="breadcrumb-sep">›</span><a href="#">Missions</a></div>
+        <div class="breadcrumb-item"><span class="breadcrumb-sep">›</span><span class="current">Apollo XII</span></div>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- C: BADGES -->
+<section id="c-badges" class="ds-section">
+  <div class="ds-section-title">Badges</div>
+  <div class="ds-section-sub">Status indicators, labels, and dismissible chips.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Semantic Variants</div>
+    <div class="ds-preview">
+      <div class="ds-row">
+        <span class="badge primary">Primary</span>
+        <span class="badge success"><span class="dot"></span>Active</span>
+        <span class="badge warning">Pending</span>
+        <span class="badge error">Failed</span>
+        <span class="badge info">Info</span>
+        <span class="badge accent">Beta</span>
+        <span class="badge dark">Live</span>
+        <span class="badge">Default</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Outline & Sizes</div>
+    <div class="ds-preview">
+      <div class="ds-row" style="align-items:center;">
+        <span class="badge success outline">Success</span>
+        <span class="badge error outline">Error</span>
+        <span class="badge primary outline">Primary</span>
+        <span class="divider-vertical"></span>
+        <span class="badge sm success">Small</span>
+        <span class="badge success">Default</span>
+        <span class="badge lg success">Large</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Dismissible</div>
+    <div class="ds-preview">
+      <div class="ds-row">
+        <span class="badge primary">Spacecraft <button class="dismiss" onclick="this.parentElement.remove()">×</button></span>
+        <span class="badge accent">Beta Feature <button class="dismiss" onclick="this.parentElement.remove()">×</button></span>
+        <span class="badge success"><span class="dot"></span>Online <button class="dismiss" onclick="this.parentElement.remove()">×</button></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: TABS -->
+<section id="c-tabs" class="ds-section">
+  <div class="ds-section-title">Tabs</div>
+  <div class="ds-section-sub">Underline tabs for content sections. Pill tabs for compact switching.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Underline Tabs</div>
+    <div class="ds-preview">
+      <div class="tabs">
+        <div class="tab-list">
+          <button class="tab-trigger active" onclick="switchTab('ul',0,this)">Overview</button>
+          <button class="tab-trigger" onclick="switchTab('ul',1,this)">Analytics</button>
+          <button class="tab-trigger" onclick="switchTab('ul',2,this)">Settings</button>
+        </div>
+        <div class="tab-panel active" id="ul-0"><div class="card sm"><p style="margin:0;color:#6B6B8A;font-size:0.875rem;">Overview panel content — mission status, key metrics, recent alerts.</p></div></div>
+        <div class="tab-panel" id="ul-1"><div class="card sm"><p style="margin:0;color:#6B6B8A;font-size:0.875rem;">Analytics panel — charts, trends, performance data.</p></div></div>
+        <div class="tab-panel" id="ul-2"><div class="card sm"><p style="margin:0;color:#6B6B8A;font-size:0.875rem;">Settings panel — configure mission parameters and alerts.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Pill Tabs</div>
+    <div class="ds-preview">
+      <div class="tabs pill-tabs">
+        <div class="tab-list">
+          <button class="tab-trigger active" onclick="switchTab('pl',0,this)">Daily</button>
+          <button class="tab-trigger" onclick="switchTab('pl',1,this)">Weekly</button>
+          <button class="tab-trigger" onclick="switchTab('pl',2,this)">Monthly</button>
+        </div>
+        <div class="tab-panel active" id="pl-0"><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Daily view selected — showing last 24 hours of telemetry data.</p></div>
+        <div class="tab-panel" id="pl-1"><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Weekly view — 7-day rolling window of mission data.</p></div>
+        <div class="tab-panel" id="pl-2"><p style="color:#6B6B8A;font-size:0.875rem;margin:0;">Monthly view — 30-day aggregate metrics and trends.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: TABLE -->
+<section id="c-table" class="ds-section">
+  <div class="ds-section-title">Tables</div>
+  <div class="ds-section-sub">Neumorphic card container with sortable headers, badge cells, and pagination.</div>
+  <div class="ds-block">
+    <div class="ds-preview" style="padding:0;">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable sorted">Mission</th>
+              <th class="sortable">Status</th>
+              <th class="sortable">Altitude</th>
+              <th class="sortable">Launch Date</th>
+              <th>Crew</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="selected">
+              <td><strong>Apollo XII</strong></td>
+              <td><span class="badge success"><span class="dot"></span>Active</span></td>
+              <td>408 km</td>
+              <td class="muted">2024-03-15</td>
+              <td><div class="avatar-group"><div class="avatar xs">JA</div><div class="avatar xs">MB</div><div class="avatar xs avatar-more">+2</div></div></td>
+              <td><button class="btn ghost xs">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>Orion IV</strong></td>
+              <td><span class="badge warning">Pending</span></td>
+              <td>—</td>
+              <td class="muted">2024-04-22</td>
+              <td><div class="avatar-group"><div class="avatar xs">CL</div><div class="avatar xs">DR</div></div></td>
+              <td><button class="btn ghost xs">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>Hermes VII</strong></td>
+              <td><span class="badge error">Aborted</span></td>
+              <td>—</td>
+              <td class="muted">2024-02-08</td>
+              <td><div class="avatar-group"><div class="avatar xs">SK</div></div></td>
+              <td><button class="btn ghost xs">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>Titan I</strong></td>
+              <td><span class="badge info">Scheduled</span></td>
+              <td>—</td>
+              <td class="muted">2024-06-01</td>
+              <td><div class="avatar-group"><div class="avatar xs">PW</div><div class="avatar xs">LN</div><div class="avatar xs avatar-more">+1</div></div></td>
+              <td><button class="btn ghost xs">View</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-pagination">
+          <span>Showing 1–4 of 12 missions</span>
+          <div class="pagination-pages">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C: MODALS -->
+<section id="c-modals" class="ds-section">
+  <div class="ds-section-title">Modals</div>
+  <div class="ds-section-sub">Blurred overlay with neumorphic panel and slide-up animation.</div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Live Demo</div>
+    <div class="ds-preview">
+      <div class="ds-row">
+        <button class="btn primary" onclick="document.getElementById('demo-modal').classList.remove('hidden')">Open Modal</button>
+        <button class="btn danger secondary" onclick="document.getElementById('demo-confirm').classList.remove('hidden')">Confirm Dialog</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-block">
+    <div class="ds-block-title">Alerts & Toasts</div>
+    <div class="ds-preview">
+      <div class="ds-col">
+        <div class="alert info"><span class="alert-icon">ℹ️</span><div class="alert-body"><div class="alert-title">New update available</div><p class="alert-text">Space Walk v1.1 includes improved neumorphic shadows and dark mode fixes.</p></div><button class="alert-close">×</button></div>
+        <div class="alert success"><span class="alert-icon">✅</span><div class="alert-body"><div class="alert-title">Mission data saved</div><p class="alert-text">All telemetry readings have been successfully archived.</p></div></div>
+        <div class="alert warning"><span class="alert-icon">⚠️</span><div class="alert-body"><div class="alert-title">Storage at 85%</div><p class="alert-text">Consider archiving older mission logs to free up space.</p></div></div>
+        <div class="alert error"><span class="alert-icon">🚨</span><div class="alert-body"><div class="alert-title">Connection lost</div><p class="alert-text">Unable to reach telemetry server. Retrying in 30s.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- MODAL DEMO -->
+<div class="modal-overlay hidden" id="demo-modal" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Mission Details</span>
+      <button class="modal-close" onclick="document.getElementById('demo-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ds-col" style="gap:1.25rem;">
+        <div class="field"><label>Mission Name</label><input type="text" value="Apollo XII"></div>
+        <div class="field"><label>Launch Date</label><input type="date" value="2024-03-15"></div>
+        <div class="field"><label>Status</label><select><option>Active</option><option>Pending</option><option>Completed</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" onclick="document.getElementById('demo-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn primary" onclick="document.getElementById('demo-modal').classList.add('hidden')">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="demo-confirm" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal sm dialog">
+    <div class="modal-body" style="text-align:center;padding:2.5rem 2rem 1.5rem;">
+      <div class="dialog-icon danger" style="margin:0 auto 1.25rem;">🗑️</div>
+      <h4 style="margin-bottom:0.5rem;">Delete Mission?</h4>
+      <p style="color:#6B6B8A;font-size:0.875rem;margin:0;">This will permanently delete Apollo XII and all associated data. This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:1rem;">
+      <button class="btn ghost" onclick="document.getElementById('demo-confirm').classList.add('hidden')">Cancel</button>
+      <button class="btn danger" onclick="document.getElementById('demo-confirm').classList.add('hidden')">Delete Mission</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleDS() {
+  document.getElementById('ds-sidebar').classList.toggle('open');
+  document.getElementById('ds-overlay').classList.toggle('open');
+}
+// Intersection Observer for sidebar active states
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('.ds-nav-link').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, { threshold: 0.2, rootMargin: '-10% 0px -80% 0px' });
+
+document.querySelectorAll('.ds-section').forEach(section => observer.observe(section));
+
+function switchTab(prefix, idx, btn) {
+  const panels = document.querySelectorAll('[id^="' + prefix + '-"]');
+  const triggers = btn.parentElement.querySelectorAll('.tab-trigger');
+  panels.forEach(p => p.classList.remove('active'));
+  triggers.forEach(t => t.classList.remove('active'));
+  document.getElementById(prefix + '-' + idx).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

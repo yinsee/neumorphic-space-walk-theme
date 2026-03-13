@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Missions CRUD — Space Walk</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="space-walk.css">
+<style>
+  body{padding:2rem;background:#EAEAF0;min-height:100vh;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;}
+  .filters{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+  .filter-chip{padding:0.35rem 0.85rem;border-radius:9999px;font-size:0.8rem;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;background:#EAEAF0;color:#6B6B8A;box-shadow:3px 3px 6px #C8C8D4,-3px -3px 6px #FFFFFF;}
+  .filter-chip:hover{color:#00C8FF;background:rgba(0,200,255,0.1);}
+  .filter-chip.on{background:#1A1A2E;color:#00C8FF;box-shadow:0 4px 24px rgba(0,0,0,0.3);}
+</style>
+</head>
+<body>
+<!-- Breadcrumb -->
+<nav class="breadcrumb" style="margin-bottom:1.5rem;">
+  <div class="breadcrumb-item"><a href="#">Dashboard</a></div>
+  <div class="breadcrumb-item"><span class="breadcrumb-sep">›</span><span class="current">Missions</span></div>
+</nav>
+
+<div class="topbar">
+  <div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.75rem;font-weight:800;color:#1A1A2E;letter-spacing:-0.03em;margin:0;">All Missions</h2>
+    <p style="color:#6B6B8A;font-size:0.875rem;margin:0.25rem 0 0;">Manage and monitor all active and planned missions</p>
+  </div>
+  <button class="btn primary" onclick="document.getElementById('new-modal').classList.remove('hidden')">+ New Mission</button>
+</div>
+
+<!-- Filters -->
+<div class="filters">
+  <div class="input-wrapper" style="position:relative;">
+    <span class="input-icon" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#A0A0B8;">🔍</span>
+    <input type="search" placeholder="Search missions..." style="padding-left:2.75rem;width:260px;">
+  </div>
+  <button class="filter-chip on">All</button>
+  <button class="filter-chip">Active</button>
+  <button class="filter-chip">Pending</button>
+  <button class="filter-chip">Completed</button>
+  <button class="filter-chip">Aborted</button>
+  <span class="badge" style="margin-left:auto;">12 missions</span>
+</div>
+
+<!-- Table -->
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px;"><input type="checkbox"></th>
+        <th class="sortable sorted">Mission ID</th>
+        <th class="sortable">Mission Name</th>
+        <th class="sortable">Status</th>
+        <th class="sortable">Altitude</th>
+        <th class="sortable">Launch Date</th>
+        <th>Crew</th>
+        <th class="sortable">Director</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="muted" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">MSN-0012</td>
+        <td><strong>Apollo XII</strong></td>
+        <td><span class="badge success"><span class="dot"></span>Active</span></td>
+        <td>408 km</td>
+        <td class="muted">Mar 15, 2024</td>
+        <td><div class="avatar-group"><div class="avatar xs">JA</div><div class="avatar xs">MB</div><div class="avatar xs avatar-more">+2</div></div></td>
+        <td><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">JC</div><span style="font-size:0.8rem;">J. Cooper</span></div></td>
+        <td><div style="display:flex;gap:0.4rem;"><button class="btn ghost xs">Edit</button><button class="btn danger ghost xs" style="color:#FF4D6A;">Delete</button></div></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox"></td>
+        <td class="muted" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">MSN-0013</td>
+        <td><strong>Orion IV</strong></td>
+        <td><span class="badge warning">Pre-launch</span></td>
+        <td>—</td>
+        <td class="muted">Apr 22, 2024</td>
+        <td><div class="avatar-group"><div class="avatar xs">CL</div><div class="avatar xs">DR</div></div></td>
+        <td><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">RK</div><span style="font-size:0.8rem;">R. Kumar</span></div></td>
+        <td><div style="display:flex;gap:0.4rem;"><button class="btn ghost xs">Edit</button><button class="btn danger ghost xs" style="color:#FF4D6A;">Delete</button></div></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox"></td>
+        <td class="muted" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">MSN-0011</td>
+        <td><strong>Hermes VII</strong></td>
+        <td><span class="badge error">Aborted</span></td>
+        <td>—</td>
+        <td class="muted">Feb 08, 2024</td>
+        <td><div class="avatar-group"><div class="avatar xs">SK</div></div></td>
+        <td><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">JC</div><span style="font-size:0.8rem;">J. Cooper</span></div></td>
+        <td><div style="display:flex;gap:0.4rem;"><button class="btn ghost xs">Edit</button><button class="btn danger ghost xs" style="color:#FF4D6A;">Delete</button></div></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox"></td>
+        <td class="muted" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">MSN-0014</td>
+        <td><strong>Titan I</strong></td>
+        <td><span class="badge info">Scheduled</span></td>
+        <td>—</td>
+        <td class="muted">Jun 01, 2024</td>
+        <td><div class="avatar-group"><div class="avatar xs">PW</div><div class="avatar xs">LN</div></div></td>
+        <td><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">AM</div><span style="font-size:0.8rem;">A. Müller</span></div></td>
+        <td><div style="display:flex;gap:0.4rem;"><button class="btn ghost xs">Edit</button><button class="btn danger ghost xs" style="color:#FF4D6A;">Delete</button></div></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox"></td>
+        <td class="muted" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">MSN-0010</td>
+        <td><strong>Voyager IX</strong></td>
+        <td><span class="badge" style="background:rgba(0,212,138,0.15);color:#00D48A;">Completed</span></td>
+        <td>422 km</td>
+        <td class="muted">Jan 12, 2024</td>
+        <td><div class="avatar-group"><div class="avatar xs">TO</div><div class="avatar xs">FG</div><div class="avatar xs avatar-more">+3</div></div></td>
+        <td><div style="display:flex;align-items:center;gap:0.5rem;"><div class="avatar xs">RK</div><span style="font-size:0.8rem;">R. Kumar</span></div></td>
+        <td><div style="display:flex;gap:0.4rem;"><button class="btn ghost xs">View</button></div></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-pagination">
+    <span>Showing 1–5 of 12 missions</span>
+    <div class="pagination-pages">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal-overlay hidden" id="new-modal" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">New Mission</span><button class="modal-close" onclick="document.getElementById('new-modal').classList.add('hidden')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="form-group">
+          <div class="field"><label>Mission Name <span style="color:#FF4D6A">*</span></label><input type="text" placeholder="e.g. Apollo XIII"></div>
+          <div class="field"><label>Mission ID</label><input type="text" placeholder="Auto-generated" disabled style="opacity:0.5;"></div>
+        </div>
+        <div class="form-group">
+          <div class="field"><label>Launch Date</label><input type="date"></div>
+          <div class="field"><label>Target Altitude</label><input type="number" placeholder="km"></div>
+        </div>
+        <div class="field"><label>Mission Director</label><select><option>Jane Cooper</option><option>R. Kumar</option><option>A. Müller</option></select></div>
+        <div class="field"><label>Mission Brief</label><textarea placeholder="Describe mission objectives and parameters..." style="min-height:90px;"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" onclick="document.getElementById('new-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn primary">Create Mission</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
